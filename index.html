@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090e1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reflexion AI Online">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Reflexion AI Online — แอป AI พัฒนาตนเองแบบออนไลน์</title>
+<style>
+:root {
+  --bg: #090e1c;
+  --surface: #0f172a;
+  --card: #151f33;
+  --card-2: #1e293b;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --cyan: #22d3ee;
+  --blue: #38bdf8;
+  --indigo: #818cf8;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --radius: 16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+  line-height: 1.5;
+  overscroll-behavior-y: none;
+}
+body {
+  padding-top: var(--safe-top);
+  padding-bottom: calc(82px + var(--safe-bottom));
+  min-height: 100vh;
+}
+.app-header {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(9, 14, 28, 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+  background: linear-gradient(135deg, #06b6d4, #6366f1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; box-shadow: 0 4px 16px rgba(34, 211, 238, 0.28);
+}
+.brand-title { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: 11px; color: var(--cyan); display: flex; align-items: center; gap: 6px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; box-shadow: 0 0 8px var(--green); }
+.status-dot.busy { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: pulse 1s infinite; }
+.status-dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+.header-right { display: flex; align-items: center; gap: 6px; }
+.pill-btn {
+  background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+.pill-btn.install {
+  background: linear-gradient(135deg, #06b6d4, #6366f1);
+  border: none; color: #fff; display: none;
+}
+
+.offline-banner {
+  display: none;
+  background: rgba(248, 113, 113, 0.16);
+  border-bottom: 1px solid rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.offline-banner.show { display: block; }
+
+.container { max-width: 780px; margin: 0 auto; padding: 14px 14px 24px; }
+.tab-panel { display: none; animation: fadeIn 0.2s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Setup Banner */
+.setup-card {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.14), rgba(99, 102, 241, 0.14));
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+}
+.setup-card h3 { margin: 0 0 6px; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 6px; }
+.setup-card p { margin: 0 0 10px; font-size: 12px; color: #cbd5e1; }
+.quick-links { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.link-chip {
+  text-decoration: none; font-size: 11px; font-weight: 700; color: var(--cyan);
+  background: rgba(9, 14, 28, 0.7); border: 1px solid rgba(34, 211, 238, 0.35);
+  padding: 5px 10px; border-radius: 999px;
+}
+
+/* Pipeline */
+.pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+.pipe-step {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 8px 6px; text-align: center; transition: all 0.25s ease;
+}
+.pipe-step .num {
+  width: 22px; height: 22px; border-radius: 50%; margin: 0 auto 4px;
+  background: var(--card-2); color: var(--muted); font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.pipe-step .lbl { font-size: 11px; font-weight: 600; color: var(--muted); }
+.pipe-step.active {
+  border-color: var(--cyan); background: rgba(34, 211, 238, 0.12);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+}
+.pipe-step.active .num { background: var(--cyan); color: #090e1c; }
+.pipe-step.active .lbl { color: var(--text); }
+.pipe-step.done { border-color: rgba(52, 211, 153, 0.45); }
+.pipe-step.done .num { background: var(--green); color: #090e1c; }
+.pipe-step.done .lbl { color: var(--green); }
+
+/* Cards */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+}
+.card-title {
+  font-size: 13px; font-weight: 700; color: var(--cyan);
+  margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.chip-row {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; background: var(--card-2); color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.chip.active {
+  background: rgba(34, 211, 238, 0.16); color: var(--cyan); border-color: var(--cyan);
+}
+
+label.field-lbl {
+  display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; font-weight: 600;
+}
+textarea, input[type="text"], input[type="password"], input[type="number"], select {
+  width: 100%; background: #090e1c; color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px; font-size: 13px; font-family: inherit; outline: none;
+}
+textarea:focus, input:focus, select:focus { border-color: var(--cyan); }
+textarea.code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; line-height: 1.45;
+}
+
+.row-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.btn {
+  border: none; border-radius: 12px; padding: 11px 15px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform 0.12s ease, opacity 0.2s;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary {
+  flex: 1; background: linear-gradient(135deg, #06b6d4, #6366f1); color: #fff;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+}
+.btn-cloud {
+  background: rgba(56, 189, 248, 0.16); color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+.btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.3); }
+.btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+
+/* Stats */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.stat-box {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px; text-align: center;
+}
+.stat-val { font-size: 19px; font-weight: 800; color: var(--cyan); }
+.stat-lbl { font-size: 11px; color: var(--muted); }
+
+/* Logs */
+.feed { display: flex; flex-direction: column; gap: 10px; }
+.log-card {
+  background: #0c1324; border: 1px solid var(--border); border-left: 4px solid var(--cyan);
+  border-radius: 12px; padding: 12px; font-size: 13px;
+}
+.log-card.pass { border-left-color: var(--green); background: rgba(52, 211, 153, 0.06); }
+.log-card.fail { border-left-color: var(--red); background: rgba(248, 113, 113, 0.06); }
+.log-card.reflect { border-left-color: var(--amber); background: rgba(251, 191, 36, 0.06); }
+.log-card.memory { border-left-color: var(--indigo); background: rgba(129, 140, 248, 0.08); }
+.log-head {
+  font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; gap: 8px;
+}
+.code-box {
+  background: #050912; border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 10px; padding: 10px; overflow-x: auto; margin-top: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px; color: #e2e8f0; white-space: pre;
+}
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; background: rgba(129, 140, 248, 0.18); color: #c7d2fe;
+  margin: 2px 4px 2px 0;
+}
+
+/* Chat Tab */
+.chat-box {
+  display: flex; flex-direction: column; gap: 10px;
+  min-height: 52vh; max-height: 60vh; overflow-y: auto;
+  padding: 4px 2px 10px;
+}
+.msg {
+  max-width: 88%; padding: 10px 13px; border-radius: 14px; font-size: 13px;
+  white-space: pre-wrap; word-break: break-word;
+}
+.msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.msg.ai {
+  align-self: flex-start;
+  background: #0d1629; border: 1px solid var(--border); color: var(--text);
+  border-bottom-left-radius: 4px;
+}
+.chat-composer { display: flex; gap: 8px; margin-top: 10px; }
+.chat-composer input { flex: 1; }
+
+/* Memory List */
+.mem-item {
+  background: #0c1324; border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; margin-bottom: 10px;
+}
+.mem-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.mem-rule { font-size: 13px; font-weight: 600; color: var(--text); }
+.mem-meta { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.empty-state { text-align: center; padding: 26px 14px; color: var(--muted); font-size: 13px; }
+.empty-state .big { font-size: 30px; margin-bottom: 6px; }
+
+/* Bottom Navigation (4 Tabs) */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 8px 4px calc(8px + var(--safe-bottom));
+}
+.nav-btn {
+  background: none; border: none; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 0; position: relative;
+}
+.nav-btn .ico { font-size: 19px; line-height: 1; }
+.nav-btn.active { color: var(--cyan); }
+.badge {
+  position: absolute; top: 0; right: calc(50% - 20px);
+  background: var(--indigo); color: #fff; font-size: 10px; font-weight: 700;
+  padding: 1px 5px; border-radius: 999px;
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(88px + var(--safe-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: #1e293b; color: #fff; border: 1px solid var(--cyan);
+  padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 60;
+  max-width: 92%; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.ping-box {
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 12px; display: none;
+}
+.ping-box.ok { display: block; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4); color: #a7f3d0; }
+.ping-box.err { display: block; background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.4); color: #fecaca; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-icon">🌐</div>
+    <div>
+      <div class="brand-title">Reflexion AI Online</div>
+      <div class="brand-sub"><span id="statusDot" class="status-dot"></span><span id="engineBadge">ออนไลน์ • Gemini Cloud</span></div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button id="installBtn" class="pill-btn install">📲 ติดตั้งแอป</button>
+    <button id="quickSettingsBtn" class="pill-btn">☁️ คีย์</button>
+  </div>
+</header>
+
+<div id="offlineBanner" class="offline-banner">
+  ⚠️ ไม่พบการเชื่อมต่ออินเทอร์เน็ต — แอปนี้ทำงานแบบออนไลน์ผ่าน Cloud AI กรุณาเปิด Wi-Fi หรือ 4G/5G
+</div>
+
+<main class="container">
+  <!-- TAB 1: RUN ONLINE REFLEXION -->
+  <section id="tab-run" class="tab-panel active">
+    <!-- Quick Cloud Connect Banner (shown when API Key not set) -->
+    <div id="setupBanner" class="setup-card" style="display:none;">
+      <h3>☁️ เชื่อมต่อสมอง AI ออนไลน์ใน 1 ขั้นตอน</h3>
+      <p>เลือกค่าย Cloud AI ฟรี (แนะนำ <b>Gemini</b> หรือ <b>Groq</b>) แล้ววาง API Key ด้านล่างเพื่อเริ่มให้ AI คิด เขียนโค้ด และพัฒนาตนเองแบบออนไลน์ได้ทุกโจทย์</p>
+      <div class="quick-links">
+        <a class="link-chip" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 ขอ Gemini Key ฟรี ↗</a>
+        <a class="link-chip" href="https://console.groq.com/keys" target="_blank" rel="noopener">⚡ ขอ Groq Key ฟรี ↗</a>
+        <a class="link-chip" href="https://openrouter.ai/keys" target="_blank" rel="noopener">🌐 ขอ OpenRouter Key ฟรี ↗</a>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="quickProvider" style="width:auto;min-width:130px;">
+          <option value="gemini">Gemini Cloud</option>
+          <option value="groq">Groq Cloud</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+        <input id="quickApiKey" type="password" placeholder="วาง API Key ที่นี่..." style="flex:1;min-width:160px;">
+        <button id="quickConnectBtn" class="btn btn-primary btn-sm">เชื่อมต่อเลย</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="statSolved">0</div>
+        <div class="stat-lbl">ผ่านการทดสอบ</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statLessons">0</div>
+        <div class="stat-lbl">บทเรียนออนไลน์</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statLatency">-</div>
+        <div class="stat-lbl">ความเร็ว Cloud</div>
+      </div>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe-step" id="step-1"><div class="num">1</div><div class="lbl">Memory</div></div>
+      <div class="pipe-step" id="step-2"><div class="num">2</div><div class="lbl">Cloud AI</div></div>
+      <div class="pipe-step" id="step-3"><div class="num">3</div><div class="lbl">Sandbox</div></div>
+      <div class="pipe-step" id="step-4"><div class="num">4</div><div class="lbl">Reflect</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 สั่งงาน AI ออนไลน์ (พิมพ์โจทย์อะไรก็ได้)</span>
+        <span style="font-size:11px;color:var(--muted)" id="retryBadge">สูงสุด 4 รอบ</span>
+      </div>
+      <div class="chip-row" id="presetChips"></div>
+
+      <label class="field-lbl">คำอธิบายโจทย์ของคุณ (ภาษาไทยหรืออังกฤษก็ได้)</label>
+      <textarea id="taskInput" rows="3" placeholder="เช่น เขียนฟังก์ชันคำนวณ Lot Size และ Risk:Reward จากเงินทุนและจุด Stop Loss..."></textarea>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;margin-bottom:5px;">
+        <label class="field-lbl" style="margin:0;">ชุดคำสั่งตรวจผลจริง (Unit Tests)</label>
+        <button id="autoTestBtn" class="btn btn-cloud btn-sm">✨ ให้ AI สร้างเทสต์ออนไลน์</button>
+      </div>
+      <textarea id="testInput" class="code-input" rows="4"></textarea>
+
+      <div class="row-actions">
+        <button id="runBtn" class="btn btn-primary">🌐 รันวงจร AI ออนไลน์</button>
+        <button id="clearFeedBtn" class="btn btn-secondary">ล้างหน้าจอ</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📡 บันทึกการทำงานสดผ่านคลาวด์ (Live Cloud Feed)</span>
+      </div>
+      <div id="feed" class="feed">
+        <div class="empty-state">
+          <div class="big">☁️</div>
+          พิมพ์โจทย์ที่ต้องการหรือเลือกโจทย์ตัวอย่าง แล้วกด <b>🌐 รันวงจร AI ออนไลน์</b><br>
+          AI จะเรียกโมเดลบนคลาวด์จริง รันเทสต์จริง วิเคราะห์ Error และจำบทเรียนข้ามรอบ
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ONLINE AI CHAT (USES LEARNED MEMORY) -->
+  <section id="tab-chat" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>💬 แชทกับ AI ออนไลน์ (ใช้ความจำที่คุณสอน)</span>
+        <button id="clearChatBtn" class="btn btn-secondary btn-sm">ล้างแชท</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+        ทุกคำตอบจะดึงบทเรียนจากคลังความจำ (<b id="chatMemCount">0</b> ข้อ) ส่งขึ้น Cloud AI อัตโนมัติ ทำให้ AI ตอบตรงสไตล์และกฎของคุณมากขึ้นเรื่อย ๆ
+      </div>
+      <div id="chatBox" class="chat-box">
+        <div class="msg ai">สวัสดีครับ! ผมเชื่อมต่อกับ Cloud AI และความจำระยะยาวของคุณพร้อมแล้ว ลองถามเรื่องโค้ด วางแผนระบบ หรือให้ช่วยออกแบบงานได้เลยครับ</div>
+      </div>
+      <div class="chat-composer">
+        <input id="chatInput" type="text" placeholder="พิมพ์ข้อความคุยกับ AI ออนไลน์...">
+        <button id="sendChatBtn" class="btn btn-primary btn-sm" style="flex:0 0 auto;">ส่ง ➤</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CLOUD MEMORY & SYNC -->
+  <section id="tab-memory" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>☁️ ซิงก์ความจำออนไลน์ข้ามอุปกรณ์ (GitHub Gist Sync)</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        สำรองและดึงคลังความจำของ AI ขึ้นคลาวด์ออนไลน์ผ่าน GitHub Gist เพื่อให้มือถือและคอมพิวเตอร์ใช้สมองเดียวกัน
+      </div>
+      <div class="row-actions" style="margin-top:0;">
+        <button id="syncPushBtn" class="btn btn-cloud btn-sm">⬆️ อัปโหลดขึ้นคลาวด์</button>
+        <button id="syncPullBtn" class="btn btn-secondary btn-sm">⬇️ ดึงจากคลาวด์</button>
+        <button id="exportMemBtn" class="btn btn-secondary btn-sm">📥 Export JSON</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>➕ สอนกฎ / บทเรียนให้ AI ด้วยตนเอง</span></div>
+      <input id="manualRuleInput" type="text" placeholder="เช่น ห้ามนับ boolean เป็นตัวเลข หรือ ให้เขียนโค้ดแบบสะอาดอ่านง่ายเสมอ">
+      <div class="row-actions">
+        <button id="addRuleBtn" class="btn btn-primary btn-sm">บันทึกเข้าความจำ AI</button>
+        <button id="resetMemBtn" class="btn btn-danger btn-sm">🗑️ ล้างความจำ</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🧠 คลังบทเรียนระยะยาว (LessonMemory)</span>
+        <span id="memCountLabel" style="color:var(--muted);font-size:11px;">0 ข้อ</span>
+      </div>
+      <div id="memoryList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ONLINE CONNECTION SETTINGS -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>🌐 ตั้งค่า Cloud AI ออนไลน์</span></div>
+
+      <label class="field-lbl">ผู้ให้บริการ Cloud AI (Online Provider)</label>
+      <select id="providerSelect">
+        <option value="gemini">✨ Google Gemini API (แนะนำ • มีโควตาฟรี)</option>
+        <option value="groq">⚡ Groq Cloud API (เร็วมาก • ฟรี Llama / Qwen)</option>
+        <option value="openrouter">🌐 OpenRouter API (รวมโมเดลฟรีหลายค่าย)</option>
+        <option value="custom">🔧 Custom Cloud API (OpenAI / DeepSeek / Tunnel)</option>
+      </select>
+
+      <label class="field-lbl">API Key (บันทึกไว้เฉพาะในเครื่องคุณ)</label>
+      <input id="apiKeyInput" type="password" placeholder="วาง API Key ของผู้ให้บริการที่เลือก...">
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;margin-bottom:5px;gap:8px;">
+        <label class="field-lbl" style="margin:0;">ชื่อโมเดล (Model ID)</label>
+        <button id="fetchModelsBtn" type="button" class="btn btn-cloud btn-sm">🔄 ดึงโมเดลที่ใช้ได้จริง</button>
+      </div>
+      <input id="modelInput" type="text" placeholder="gemini-2.5-flash">
+      <select id="modelPicker" style="display:none;margin-top:8px;"></select>
+
+      <div id="customUrlWrap" style="display:none;">
+        <label class="field-lbl">Cloud Endpoint URL (OpenAI-Compatible /v1/chat/completions)</label>
+        <input id="customUrlInput" type="text" placeholder="https://api.deepseek.com/v1/chat/completions">
+      </div>
+
+      <label class="field-lbl">จำนวนรอบพัฒนาตนเองสูงสุดต่อโจทย์ (Max Retries)</label>
+      <input id="maxRetriesInput" type="number" min="1" max="8" value="4">
+
+      <div class="row-actions">
+        <button id="saveSettingsBtn" class="btn btn-primary">💾 บันทึกการตั้งค่า</button>
+        <button id="testConnBtn" class="btn btn-cloud">🔌 ทดสอบออนไลน์</button>
+      </div>
+      <div id="pingResult" class="ping-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>☁️ ตั้งค่า Cloud Sync (GitHub Gist — ไม่บังคับ)</span></div>
+      <label class="field-lbl">GitHub Personal Access Token (สิทธิ์ gist)</label>
+      <input id="gistTokenInput" type="password" placeholder="ghp_...">
+      <label class="field-lbl">Gist ID (เว้นว่างไว้ ระบบจะสร้างใหม่อัตโนมัติเมื่อกดอัปโหลด)</label>
+      <input id="gistIdInput" type="text" placeholder="สร้างอัตโนมัติ...">
+      <div class="row-actions">
+        <button id="saveSyncBtn" class="btn btn-secondary btn-sm">บันทึกข้อมูล Cloud Sync</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🔗 ลิงก์ขอ API Key ออนไลน์ฟรี</span></div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+        • <b>Google Gemini:</b> <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--cyan)">aistudio.google.com/apikey</a> (รุ่นแนะนำ: <code>gemini-2.5-flash</code>)<br>
+        • <b>Groq Cloud:</b> <a href="https://console.groq.com/keys" target="_blank" style="color:var(--cyan)">console.groq.com/keys</a> (รุ่นแนะนำ: <code>llama-3.3-70b-versatile</code>)<br>
+        • <b>OpenRouter:</b> <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--cyan)">openrouter.ai/keys</a> (รุ่นแนะนำ: <code>qwen/qwen-2.5-coder-32b-instruct:free</code>)
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="tab-run"><span class="ico">🚀</span><span>รัน AI</span></button>
+  <button class="nav-btn" data-tab="tab-chat"><span class="ico">💬</span><span>แชท</span></button>
+  <button class="nav-btn" data-tab="tab-memory"><span class="ico">🧠</span><span>ความจำ</span><span class="badge" id="navMemBadge">0</span></button>
+  <button class="nav-btn" data-tab="tab-settings"><span class="ico">🌐</span><span>ออนไลน์</span></button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ========================
+// 1. CLOUD PROVIDER PRESETS & BENCHMARK TASKS
+// ========================
+const PROVIDERS = {
+  gemini: {
+    name: 'Gemini Cloud',
+    defaultModel: 'gemini-2.5-flash',
+    url: ''
+  },
+  groq: {
+    name: 'Groq Cloud',
+    defaultModel: 'llama-3.3-70b-versatile',
+    url: 'https://api.groq.com/openai/v1/chat/completions'
+  },
+  openrouter: {
+    name: 'OpenRouter Cloud',
+    defaultModel: 'qwen/qwen-2.5-coder-32b-instruct:free',
+    url: 'https://openrouter.ai/api/v1/chat/completions'
+  },
+  custom: {
+    name: 'Custom Cloud API',
+    defaultModel: 'deepseek-chat',
+    url: 'https://api.deepseek.com/v1/chat/completions'
+  }
+};
+
+const PRESETS = [
+  {
+    label: '1. cleanAndSum',
+    task: 'เขียนฟังก์ชัน cleanAndSum(items) หาผลรวมตัวเลขใน Array โดยข้าม null, undefined, ข้อความเสีย และห้ามนับ boolean (true/false) เป็นตัวเลข รองรับสตริงตัวเลขเช่น " 2.5 " ปัดเศษทศนิยม 2 ตำแหน่ง',
+    tests: `assertEq(cleanAndSum([1, "2.5", null, "abc", true, false, " 3.5 "]), 7);
+assertEq(cleanAndSum([]), 0);
+assertEq(cleanAndSum([0.1, 0.2, true, ""]), 0.3);`
+  },
+  {
+    label: '2. calcPositionSize',
+    task: 'เขียนฟังก์ชัน calcPositionSize(balance, riskPercent, entry, stopLoss) คำนวณจำนวนหน่วย/Lot ที่ควรเข้าซื้อ โดยรับเงินทุน เปอร์เซ็นต์ความเสี่ยง ราคาเข้า และจุด Stop Loss (หาก stopLoss เท่ากับ entry หรือค่าติดลบให้คืน 0) ปัดเศษทศนิยม 2 ตำแหน่ง',
+    tests: `assertEq(calcPositionSize(1000, 2, 2650, 2645), 4);
+assertEq(calcPositionSize(500, 1, 100, 100), 0);
+assertEq(calcPositionSize(1000, 1.5, 2600, 2610), 1.5);`
+  },
+  {
+    label: '3. parsePrices',
+    task: 'เขียนฟังก์ชัน parsePrices(list) คำนวณราคารวมจาก Array ที่มีสัญลักษณ์สกุลเงินและลูกน้ำ เช่น "$1,200.50", "฿99.5" ข้าม boolean, null, ราคาติดลบ และข้อความเสีย ปัดเศษทศนิยม 2 ตำแหน่ง',
+    tests: `assertEq(parsePrices(["$1,200.50", "฿99.5", true, null, "free"]), 1300);
+assertEq(parsePrices(["-50", "10.115", "0.005"]), 10.12);
+assertEq(parsePrices([false, "", "N/A"]), 0);`
+  },
+  {
+    label: '4. gachaRoll',
+    task: 'เขียนฟังก์ชัน pickByWeight(items, rollValue) รับอาร์เรย์ของออบเจกต์ { name, weight } และค่า rollValue ตั้งแต่ 0 ถึง 100 คืนชื่อไอเทมตามช่วงน้ำหนักสะสม (ข้ามไอเทมที่ weight <= 0) หาก rollValue เกินผลรวมหรือไม่มีไอเทมให้คืน null',
+    tests: `assertEq(pickByWeight([{name:"Common",weight:70},{name:"Rare",weight:25},{name:"Mythic",weight:5}], 10), "Common");
+assertEq(pickByWeight([{name:"Common",weight:70},{name:"Rare",weight:25},{name:"Mythic",weight:5}], 80), "Rare");
+assertEq(pickByWeight([{name:"Common",weight:70},{name:"Rare",weight:25},{name:"Mythic",weight:5}], 99), "Mythic");
+assertEq(pickByWeight([], 10), null);`
+  }
+];
+
+// ========================
+// 2. STATE & STORAGE
+// ========================
+const STORAGE_MEM = 'reflexion_online_memory_v2';
+const STORAGE_CFG = 'reflexion_online_config_v2';
+const STORAGE_STATS = 'reflexion_online_stats_v2';
+
+let memory = JSON.parse(localStorage.getItem(STORAGE_MEM) || '[]');
+let config = Object.assign({
+  provider: 'gemini',
+  apiKey: '',
+  model: 'gemini-2.5-flash',
+  customUrl: 'https://api.deepseek.com/v1/chat/completions',
+  maxRetries: 4,
+  gistToken: '',
+  gistId: ''
+}, JSON.parse(localStorage.getItem(STORAGE_CFG) || '{}'));
+
+let stats = Object.assign({
+  solved: 0,
+  lastLatencyMs: null
+}, JSON.parse(localStorage.getItem(STORAGE_STATS) || '{}'));
+
+let chatHistory = [];
+
+function saveAll() {
+  localStorage.setItem(STORAGE_MEM, JSON.stringify(memory));
+  localStorage.setItem(STORAGE_CFG, JSON.stringify(config));
+  localStorage.setItem(STORAGE_STATS, JSON.stringify(stats));
+  updateUI();
+}
+
+function tokenize(text) {
+  return Array.from(new Set((text || '').toLowerCase().match(/[a-z0-9ก-๙_#]+/g) || []));
+}
+
+function addLesson(task, rule) {
+  const clean = (rule || '').trim();
+  if (!clean) return false;
+  if (memory.some(m => m.rule.toLowerCase() === clean.toLowerCase())) return false;
+  memory.push({
+    id: Date.now() + Math.random().toString(16).slice(2, 6),
+    task: (task || '').slice(0, 80),
+    rule: clean,
+    keywords: tokenize(task + ' ' + clean),
+    uses: 0,
+    createdAt: new Date().toLocaleString('th-TH')
+  });
+  if (memory.length > 80) memory = memory.slice(-80);
+  saveAll();
+  return true;
+}
+
+function retrieveLessons(query, topK = 5) {
+  if (!memory.length) return [];
+  const qTokens = new Set(tokenize(query));
+  const scored = memory.map((item, idx) => {
+    let score = 0;
+    for (const kw of (item.keywords || [])) {
+      if (qTokens.has(kw)) score += 1;
+    }
+    return { score: score + idx * 0.02, item };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  const picked = scored.slice(0, topK).map(s => s.item);
+  picked.forEach(p => { p.uses = (p.uses || 0) + 1; });
+  if (picked.length) saveAll();
+  return picked;
+}
+
+// ========================
+// 3. ONLINE NETWORK CHECK & CLOUD LLM CLIENT
+// ========================
+function checkOnlineStatus() {
+  const isOnline = navigator.onLine;
+  const banner = document.getElementById('offlineBanner');
+  const dot = document.getElementById('statusDot');
+  banner.classList.toggle('show', !isOnline);
+  if (!isOnline) {
+    dot.classList.remove('busy');
+    dot.classList.add('offline');
+  } else {
+    dot.classList.remove('offline');
+  }
+  return isOnline;
+}
+window.addEventListener('online', () => { checkOnlineStatus(); showToast('เชื่อมต่ออินเทอร์เน็ตแล้ว!'); });
+window.addEventListener('offline', () => { checkOnlineStatus(); showToast('ขาดการเชื่อมต่ออินเทอร์เน็ต'); });
+
+function extractCodeBlock(text) {
+  const m = (text || '').match(/```(?:javascript|js)?\s*([\s\S]*?)```/i);
+  return m ? m[1].trim() : (text || '').trim();
+}
+
+async function fetchAvailableModels(providerOverride = null, keyOverride = null) {
+  const provider = providerOverride || config.provider;
+  const apiKey = (keyOverride !== null ? keyOverride : config.apiKey).trim();
+  if (!navigator.onLine) throw new Error('ไม่ได้เชื่อมต่ออินเทอร์เน็ต');
+  if (!apiKey) throw new Error('กรุณาวาง API Key ก่อนดึงรายชื่อโมเดล');
+
+  let models = [];
+  if (provider === 'gemini') {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`ดึงรายชื่อโมเดล Gemini ไม่สำเร็จ (HTTP ${resp.status})`);
+    const data = await resp.json();
+    models = (data.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => (m.name || '').replace(/^models\//, ''))
+      .filter(id => id && !/embedding|imagen|veo|tts|aqa|bison|gecko/i.test(id));
+    models.sort((a, b) => {
+      const score = (s) => (/2\.5-flash|2\.0-flash|flash/i.test(s) ? 3 : /pro/i.test(s) ? 2 : 1);
+      return score(b) - score(a);
+    });
+  } else {
+    let modelsUrl = '';
+    if (provider === 'groq') modelsUrl = 'https://api.groq.com/openai/v1/models';
+    else if (provider === 'openrouter') modelsUrl = 'https://openrouter.ai/api/v1/models';
+    else {
+      const base = (config.customUrl || '').replace(/\/chat\/completions\/?$/i, '');
+      modelsUrl = base ? `${base}/models` : '';
+    }
+    if (!modelsUrl) throw new Error('ไม่พบ URL สำหรับดึงรายชื่อโมเดล');
+
+    const headers = { 'Authorization': `Bearer ${apiKey}` };
+    const resp = await fetch(modelsUrl, { headers });
+    if (!resp.ok) throw new Error(`ดึงรายชื่อโมเดลไม่สำเร็จ (HTTP ${resp.status})`);
+    const data = await resp.json();
+    const rawList = data.data || data.models || [];
+    models = rawList
+      .filter(m => m && m.id && (m.active === undefined || m.active === true))
+      .map(m => m.id)
+      .filter(id => !/whisper|tts|playai|guard|prompt-guard|embed|moderation|audio|orpheus|safeguard/i.test(id));
+
+    if (provider === 'openrouter') {
+      const freeOnly = models.filter(id => id.endsWith(':free'));
+      if (freeOnly.length) models = freeOnly;
+    }
+    // Prefer capable chat/coder models first
+    models.sort((a, b) => {
+      const rank = (s) => {
+        if (/llama-4|qwen.*coder|qwen3|llama-3\.3|gpt-oss-120b|deepseek/i.test(s)) return 5;
+        if (/70b|32b|120b|versatile|instruct/i.test(s)) return 4;
+        if (/llama-3\.1-8b-instant|8b|instant|flash/i.test(s)) return 3;
+        return 1;
+      };
+      return rank(b) - rank(a);
+    });
+  }
+
+  return Array.from(new Set(models));
+}
+
+function populateModelPicker(models) {
+  const picker = document.getElementById('modelPicker');
+  if (!models || !models.length) {
+    picker.style.display = 'none';
+    return;
+  }
+  picker.innerHTML = `<option value="">-- เลือกจาก ${models.length} โมเดลที่บัญชีนี้ใช้ได้จริง --</option>` +
+    models.slice(0, 60).map(id => `<option value="${escapeHtml(id)}">${escapeHtml(id)}</option>`).join('');
+  picker.style.display = 'block';
+  if (models.includes(config.model)) {
+    picker.value = config.model;
+  }
+}
+
+async function callCloudAI(systemPrompt, messages, temperature = 0.2, allowAutoHeal = true) {
+  if (!navigator.onLine) {
+    throw new Error('เครื่องไม่ได้เชื่อมต่ออินเทอร์เน็ต กรุณาเปิด Wi-Fi หรือ 4G/5G ก่อนใช้งาน');
+  }
+  if (!config.apiKey) {
+    throw new Error('ยังไม่ได้ใส่ API Key — กรุณาวาง API Key ในหน้าตั้งค่าออนไลน์หรือกล่องเชื่อมต่อด้านบน');
+  }
+
+  const t0 = performance.now();
+  let output = '';
+
+  if (config.provider === 'gemini') {
+    const model = config.model || PROVIDERS.gemini.defaultModel;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.apiKey)}`;
+    const contents = messages.map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }]
+    }));
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        generationConfig: { temperature }
+      })
+    });
+    if (!resp.ok) {
+      const errText = await resp.text();
+      if (allowAutoHeal && (resp.status === 404 || /not found|not supported/i.test(errText))) {
+        try {
+          const liveModels = await fetchAvailableModels('gemini', config.apiKey);
+          if (liveModels.length) {
+            const nextModel = liveModels.find(m => m !== config.model) || liveModels[0];
+            config.model = nextModel;
+            document.getElementById('modelInput').value = nextModel;
+            populateModelPicker(liveModels);
+            saveAll();
+            showToast(`สลับเป็นโมเดล Gemini ที่ใช้งานได้ (${nextModel}) อัตโนมัติ!`);
+            return await callCloudAI(systemPrompt, messages, temperature, false);
+          }
+        } catch (_) {}
+      }
+      if (resp.status === 400 || resp.status === 403) {
+        throw new Error(`HTTP ${resp.status} — API Key ไม่ถูกต้องหรือยังไม่ได้เปิดใช้งาน (ตรวจสอบ Key จาก aistudio.google.com/apikey)`);
+      }
+      if (resp.status === 429) {
+        throw new Error('HTTP 429 — ใช้งานเกินโควตาต่อนาที กรุณารอสักครู่แล้วลองใหม่');
+      }
+      throw new Error(`Gemini Cloud HTTP ${resp.status}: ${errText.slice(0, 180)}`);
+    }
+    const data = await resp.json();
+    output = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+  } else {
+    // OpenAI-Compatible (Groq / OpenRouter / Custom Cloud)
+    const endpoint = config.provider === 'custom'
+      ? config.customUrl
+      : PROVIDERS[config.provider].url;
+    const model = config.model || PROVIDERS[config.provider].defaultModel;
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${config.apiKey}`
+    };
+    if (config.provider === 'openrouter') {
+      headers['HTTP-Referer'] = location.href || 'https://reflexion-ai.app';
+      headers['X-Title'] = 'Reflexion AI Online';
+    }
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model,
+        temperature,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...messages
+        ]
+      })
+    });
+    if (!resp.ok) {
+      const errText = await resp.text();
+      if (allowAutoHeal && (resp.status === 404 || /model_not_found|does not exist|decommissioned/i.test(errText))) {
+        try {
+          const liveModels = await fetchAvailableModels(config.provider, config.apiKey);
+          if (liveModels.length) {
+            const nextModel = liveModels.find(m => m !== config.model) || liveModels[0];
+            config.model = nextModel;
+            document.getElementById('modelInput').value = nextModel;
+            populateModelPicker(liveModels);
+            saveAll();
+            showToast(`โมเดลเดิมถูกถอดแล้ว สลับเป็น ${nextModel} อัตโนมัติ!`);
+            return await callCloudAI(systemPrompt, messages, temperature, false);
+          }
+        } catch (_) {}
+      }
+      throw new Error(`${PROVIDERS[config.provider].name} HTTP ${resp.status}: ${errText.slice(0, 180)}`);
+    }
+    const data = await resp.json();
+    output = data.choices?.[0]?.message?.content?.trim() || '';
+  }
+
+  stats.lastLatencyMs = Math.round(performance.now() - t0);
+  saveAll();
+  return output;
+}
+
+// ========================
+// 4. SANDBOX EVALUATOR (Isolated Web Worker)
+// ========================
+function runInSandbox(code, testCode, timeoutMs = 2500) {
+  const harness = `
+    function assertEq(actual, expected, msg) {
+      const a = JSON.stringify(actual);
+      const e = JSON.stringify(expected);
+      if (a !== e) {
+        throw new Error((msg ? msg + ' — ' : '') + 'AssertionError: ได้ค่า ' + a + ' แต่โจทย์ต้องการ ' + e);
+      }
+    }
+    ${code}
+    ${testCode}
+  `;
+
+  return new Promise((resolve) => {
+    try {
+      const workerScript = `
+        self.onmessage = function() {
+          try {
+            ${harness}
+            self.postMessage({ passed: true, error: '' });
+          } catch (err) {
+            self.postMessage({ passed: false, error: err && err.message ? err.message : String(err) });
+          }
+        };
+      `;
+      const blob = new Blob([workerScript], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      const worker = new Worker(url);
+      let settled = false;
+
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          worker.terminate();
+          URL.revokeObjectURL(url);
+          resolve({ passed: false, error: 'TimeoutError: โค้ดทำงานนานเกิน 2.5 วินาที (อาจติด Infinite Loop)' });
+        }
+      }, timeoutMs);
+
+      worker.onmessage = (e) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          worker.terminate();
+          URL.revokeObjectURL(url);
+          resolve(e.data);
+        }
+      };
+      worker.onerror = (err) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          worker.terminate();
+          URL.revokeObjectURL(url);
+          resolve({ passed: false, error: err.message || 'RuntimeError ใน Sandbox' });
+        }
+      };
+      worker.postMessage('run');
+    } catch (e) {
+      try {
+        new Function(harness)();
+        resolve({ passed: true, error: '' });
+      } catch (err) {
+        resolve({ passed: false, error: err && err.message ? err.message : String(err) });
+      }
+    }
+  });
+}
+
+// ========================
+// 5. MAIN ONLINE REFLEXION LOOP
+// ========================
+let isRunning = false;
+
+function setStep(activeStep) {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById(`step-${i}`);
+    el.classList.remove('active', 'done');
+    if (i < activeStep) el.classList.add('done');
+    else if (i === activeStep) el.classList.add('active');
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function appendLog(type, title, bodyHtml, tagText = '') {
+  const feed = document.getElementById('feed');
+  const empty = feed.querySelector('.empty-state');
+  if (empty) empty.remove();
+  const div = document.createElement('div');
+  div.className = `log-card ${type}`;
+  div.innerHTML = `<div class="log-head"><span>${title}</span><span style="color:var(--muted);font-weight:500">${tagText}</span></div><div>${bodyHtml}</div>`;
+  feed.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function runOnlineReflexion() {
+  if (isRunning) return;
+  if (!checkOnlineStatus()) return showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตก่อน');
+  if (!config.apiKey) {
+    document.getElementById('setupBanner').style.display = 'block';
+    return showToast('กรุณาวาง API Key ออนไลน์ก่อนเริ่มใช้งาน');
+  }
+
+  const task = document.getElementById('taskInput').value.trim();
+  const tests = document.getElementById('testInput').value.trim();
+  if (!task || !tests) return showToast('กรุณาระบุโจทย์และชุดทดสอบ');
+
+  isRunning = true;
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('statusDot').classList.add('busy');
+  document.getElementById('feed').innerHTML = '';
+
+  const maxRetries = Math.max(1, Math.min(8, Number(config.maxRetries) || 4));
+  const shortTermReflections = [];
+
+  try {
+    // STEP 1: MEMORY RETRIEVAL
+    setStep(1);
+    const retrieved = retrieveLessons(task, 5);
+    if (retrieved.length) {
+      appendLog('memory', `🧠 ดึงบทเรียนเก่าจากความจำ ${retrieved.length} ข้อ`,
+        retrieved.map(r => `• ${escapeHtml(r.rule)}`).join('<br>'), 'ขั้นที่ 1');
+    } else {
+      appendLog('memory', '🧠 ยังไม่มีบทเรียนที่เกี่ยวข้อง', 'ส่งโจทย์ให้ Cloud AI ทดลองแก้และเรียนรู้จากผลทดสอบจริง', 'ขั้นที่ 1');
+    }
+
+    let solved = false;
+    let finalCode = '';
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      // STEP 2: CLOUD ACTOR LLM
+      setStep(2);
+      const ltPrompt = retrieved.length
+        ? `บทเรียนจากงานเก่าที่ต้องปฏิบัติตาม:\n${retrieved.map(r => '- ' + r.rule).join('\n')}`
+        : '';
+      const stPrompt = shortTermReflections.length
+        ? `ข้อผิดพลาดจากรอบก่อนหน้าในโจทย์นี้ (ต้องแก้ให้ครบ):\n${shortTermReflections.map((r, i) => `- รอบ ${i + 1}: ${r}`).join('\n')}`
+        : '';
+
+      const raw = await callCloudAI(
+        'คุณคือวิศวกรซอฟต์แวร์ JavaScript ระดับสูง เขียนเฉพาะฟังก์ชัน JavaScript ที่สะอาดและรันได้จริงในบล็อก ```javascript ... ``` เท่านั้น ห้ามใส่โค้ดทดสอบและห้ามอธิบายเพิ่ม',
+        [{ role: 'user', content: `โจทย์:\n${task}\n\nชุดทดสอบที่จะใช้วัดผล:\n${tests}\n\n${ltPrompt}\n\n${stPrompt}` }],
+        0.2
+      );
+      const code = extractCodeBlock(raw);
+      appendLog('', `☁️ Cloud AI เขียนโค้ด (รอบ ${attempt}/${maxRetries})`,
+        `<div class="code-box">${escapeHtml(code)}</div>`, `${stats.lastLatencyMs} ms`);
+
+      // STEP 3: SANDBOX EVALUATION
+      setStep(3);
+      const result = await runInSandbox(code, tests, 2500);
+      if (result.passed) {
+        solved = true;
+        finalCode = code;
+        appendLog('pass', `✅ ผ่าน Unit Tests ครบ 100% ในรอบที่ ${attempt}!`,
+          'ยืนยันความถูกต้องจริงใน Sandbox เรียบร้อย', 'PASS');
+
+        // STEP 4: DISTILL VERIFIED LESSON ONLINE
+        if (shortTermReflections.length > 0) {
+          setStep(4);
+          const verifiedLesson = await callCloudAI(
+            'สรุปบทเรียนสำคัญที่พิสูจน์แล้วว่าแก้ปัญหาได้จริงให้เป็นกฎภาษาไทยสั้น ๆ 1 ประโยค เพื่อป้องกันไม่ให้ AI พลาดซ้ำในงานอนาคต',
+            [{ role: 'user', content: `โจทย์: ${task}\n\nความผิดพลาดที่เคยเจอ:\n${shortTermReflections.join('\n')}\n\nโค้ดที่ผ่านเทสต์แล้ว:\n${finalCode}` }],
+            0.1
+          );
+          if (addLesson(task, verifiedLesson)) {
+            appendLog('memory', '💾 บันทึกบทเรียนใหม่ลงความจำแล้ว', escapeHtml(verifiedLesson), 'Verified Learning');
+            if (config.gistToken && config.gistId) {
+              pushToGist(true).catch(() => {});
+            }
+          }
+        }
+        break;
+      }
+
+      // FAILED -> ONLINE REFLECTOR
+      appendLog('fail', `❌ ไม่ผ่านการทดสอบ (รอบที่ ${attempt})`,
+        `<div class="code-box" style="color:#fca5a5">${escapeHtml(result.error)}</div>`, 'FAIL');
+
+      setStep(4);
+      const reflection = await callCloudAI(
+        'คุณคือโค้ชตรวจโค้ด วิเคราะห์ Error จริงจาก Sandbox และบอกวิธีแก้ตรงจุดสั้น ๆ ไม่เกิน 2 ประโยคเป็นภาษาไทย',
+        [{ role: 'user', content: `โจทย์:\n${task}\n\nโค้ดที่ผิด:\n${code}\n\nError จริง:\n${result.error}` }],
+        0.1
+      );
+      shortTermReflections.push(reflection);
+      appendLog('reflect', '🔍 Cloud Reflector วิเคราะห์จุดพลาด', escapeHtml(reflection), `เตรียมรอบ ${attempt + 1}`);
+    }
+
+    if (solved) {
+      stats.solved += 1;
+      saveAll();
+      showToast('ผ่านการทดสอบทั้งหมดแล้ว!');
+    } else {
+      appendLog('fail', '⛔ ครบจำนวนรอบสูงสุดแล้วยังไม่ผ่าน', 'ลองเพิ่มจำนวนรอบ หรือปรับคำอธิบายโจทย์ให้ชัดเจนขึ้น', 'STOP');
+    }
+  } catch (err) {
+    appendLog('fail', '⚠️ เกิดข้อผิดพลาดในการเชื่อมต่อ Cloud AI',
+      `${escapeHtml(err.message)}<div style="margin-top:8px"><button class="btn btn-secondary btn-sm" onclick="switchTab('tab-settings')">⚙️ ไปหน้าตั้งค่าเชื่อมต่อ</button></div>`,
+      'CLOUD ERROR');
+  } finally {
+    isRunning = false;
+    document.getElementById('runBtn').disabled = false;
+    document.getElementById('statusDot').classList.remove('busy');
+    checkOnlineStatus();
+  }
+}
+
+// ========================
+// 6. AUTO-GENERATE UNIT TESTS ONLINE
+// ========================
+async function generateTestsOnline() {
+  if (!checkOnlineStatus()) return showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตก่อน');
+  if (!config.apiKey) return showToast('กรุณาใส่ API Key ออนไลน์ก่อน');
+  const task = document.getElementById('taskInput').value.trim();
+  if (!task) return showToast('กรุณาพิมพ์คำอธิบายโจทย์ก่อน');
+
+  const btn = document.getElementById('autoTestBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังสร้างเทสต์...';
+  try {
+    const raw = await callCloudAI(
+      'เขียนชุดคำสั่ง Unit Test ด้วยฟังก์ชัน assertEq(actual, expected) จำนวน 3-4 บรรทัดให้ตรงกับโจทย์ (ครอบคลุม Edge Cases) ตอบเฉพาะโค้ดในบล็อก ```javascript ... ``` เท่านั้น ห้ามเขียนตัวฟังก์ชันคำตอบ',
+      [{ role: 'user', content: `โจทย์:\n${task}` }],
+      0.2
+    );
+    document.getElementById('testInput').value = extractCodeBlock(raw);
+    showToast('สร้างชุดทดสอบออนไลน์เสร็จแล้ว!');
+  } catch (err) {
+    showToast('สร้างเทสต์ไม่สำเร็จ: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ ให้ AI สร้างเทสต์ออนไลน์';
+  }
+}
+
+// ========================
+// 7. ONLINE AI CHAT (MEMORY-AUGMENTED)
+// ========================
+async function sendChatMessage() {
+  if (!checkOnlineStatus()) return showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตก่อน');
+  if (!config.apiKey) {
+    switchTab('tab-settings');
+    return showToast('กรุณาใส่ API Key ออนไลน์ก่อนใช้งานแชท');
+  }
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  const chatBox = document.getElementById('chatBox');
+  const userDiv = document.createElement('div');
+  userDiv.className = 'msg user';
+  userDiv.textContent = text;
+  chatBox.appendChild(userDiv);
+
+  const aiDiv = document.createElement('div');
+  aiDiv.className = 'msg ai';
+  aiDiv.textContent = '☁️ กำลังคิดคำตอบออนไลน์...';
+  chatBox.appendChild(aiDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  chatHistory.push({ role: 'user', content: text });
+  if (chatHistory.length > 14) chatHistory = chatHistory.slice(-14);
+
+  const memRules = memory.length
+    ? `\n\nบทเรียนและกฎที่คุณได้เรียนรู้จากผู้ใช้ (ต้องนำมาปรับใช้เสมอ):\n${memory.slice(-15).map(m => '- ' + m.rule).join('\n')}`
+    : '';
+
+  const btn = document.getElementById('sendChatBtn');
+  btn.disabled = true;
+  try {
+    const reply = await callCloudAI(
+      'คุณคือ Reflexion AI ผู้ช่วยอัจฉริยะออนไลน์ที่พัฒนาตนเองได้ ตอบเป็นภาษาไทยอย่างชัดเจน กระชับ และเป็นประโยชน์' + memRules,
+      chatHistory,
+      0.5
+    );
+    aiDiv.textContent = reply || '(ไม่ได้รับข้อความตอบกลับ)';
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch (err) {
+    aiDiv.textContent = '⚠️ เชื่อมต่อคลาวด์ไม่สำเร็จ: ' + err.message;
+  } finally {
+    btn.disabled = false;
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+}
+
+// ========================
+// 8. CLOUD SYNC VIA GITHUB GIST
+// ========================
+async function pushToGist(silent = false) {
+  if (!navigator.onLine) return !silent && showToast('ต้องต่ออินเทอร์เน็ตเพื่อซิงก์คลาวด์');
+  if (!config.gistToken) {
+    if (!silent) {
+      switchTab('tab-settings');
+      showToast('กรุณาใส่ GitHub Token ในแท็บออนไลน์ก่อน');
+    }
+    return;
+  }
+  const payload = {
+    description: 'Reflexion AI Online — Cloud Memory Backup',
+    public: false,
+    files: {
+      'reflexion_memory.json': {
+        content: JSON.stringify({ updatedAt: new Date().toISOString(), memory }, null, 2)
+      }
+    }
+  };
+  const url = config.gistId
+    ? `https://api.github.com/gists/${encodeURIComponent(config.gistId)}`
+    : 'https://api.github.com/gists';
+  const method = config.gistId ? 'PATCH' : 'POST';
+
+  const resp = await fetch(url, {
+    method,
+    headers: {
+      'Authorization': `Bearer ${config.gistToken}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!resp.ok) throw new Error(`GitHub Gist HTTP ${resp.status}`);
+  const data = await resp.json();
+  if (data.id && data.id !== config.gistId) {
+    config.gistId = data.id;
+    document.getElementById('gistIdInput').value = data.id;
+    saveAll();
+  }
+  if (!silent) showToast('อัปโหลดความจำขึ้นคลาวด์สำเร็จ!');
+}
+
+async function pullFromGist() {
+  if (!navigator.onLine) return showToast('ต้องต่ออินเทอร์เน็ตเพื่อดึงข้อมูล');
+  if (!config.gistToken || !config.gistId) {
+    switchTab('tab-settings');
+    return showToast('กรุณาระบุ GitHub Token และ Gist ID ก่อน');
+  }
+  const resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(config.gistId)}`, {
+    headers: {
+      'Authorization': `Bearer ${config.gistToken}`,
+      'Accept': 'application/vnd.github+json'
+    }
+  });
+  if (!resp.ok) throw new Error(`GitHub Gist HTTP ${resp.status}`);
+  const data = await resp.json();
+  const content = data.files?.['reflexion_memory.json']?.content;
+  if (!content) throw new Error('ไม่พบไฟล์ reflexion_memory.json ใน Gist นี้');
+  const parsed = JSON.parse(content);
+  if (Array.isArray(parsed.memory)) {
+    memory = parsed.memory;
+    saveAll();
+    showToast(`ดึงบทเรียนจากคลาวด์สำเร็จ (${memory.length} ข้อ)`);
+  }
+}
+
+// ========================
+// 9. UI CONTROLLERS
+// ========================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+window.switchTab = function(tabId) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+};
+
+function updateUI() {
+  document.getElementById('statSolved').textContent = stats.solved;
+  document.getElementById('statLessons').textContent = memory.length;
+  document.getElementById('statLatency').textContent = stats.lastLatencyMs ? `${stats.lastLatencyMs}ms` : '-';
+  document.getElementById('navMemBadge').textContent = memory.length;
+  document.getElementById('memCountLabel').textContent = `${memory.length} ข้อ`;
+  document.getElementById('chatMemCount').textContent = memory.length;
+  document.getElementById('retryBadge').textContent = `สูงสุด ${config.maxRetries} รอบ`;
+
+  const pName = PROVIDERS[config.provider]?.name || 'Cloud AI';
+  const keyState = config.apiKey ? `${pName} (${config.model})` : `${pName} • ยังไม่ใส่คีย์`;
+  document.getElementById('engineBadge').textContent = `ออนไลน์ • ${keyState}`;
+  document.getElementById('setupBanner').style.display = config.apiKey ? 'none' : 'block';
+
+  renderMemoryList();
+  checkOnlineStatus();
+}
+
+function renderPresets() {
+  const wrap = document.getElementById('presetChips');
+  wrap.innerHTML = '';
+  PRESETS.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'chip' + (idx === 0 ? ' active' : '');
+    btn.textContent = p.label;
+    btn.onclick = () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('taskInput').value = p.task;
+      document.getElementById('testInput').value = p.tests;
+    };
+    wrap.appendChild(btn);
+  });
+  document.getElementById('taskInput').value = PRESETS[0].task;
+  document.getElementById('testInput').value = PRESETS[0].tests;
+}
+
+function renderMemoryList() {
+  const list = document.getElementById('memoryList');
+  if (!memory.length) {
+    list.innerHTML = '<div class="empty-state"><div class="big">☁️</div>ยังไม่มีบทเรียนในความจำ<br>รันโจทย์ออนไลน์หรือสอนกฎใหม่ให้ AI ได้เลย</div>';
+    return;
+  }
+  list.innerHTML = memory.slice().reverse().map(m => `
+    <div class="mem-item">
+      <div class="mem-top">
+        <div class="mem-rule">${escapeHtml(m.rule)}</div>
+        <button class="btn btn-danger btn-sm" style="padding:4px 8px" onclick="deleteMemory('${m.id}')">✕</button>
+      </div>
+      <div class="mem-meta">
+        <span>ถูกดึงไปใช้ ${m.uses || 0} ครั้ง</span>
+        <span>• ${m.createdAt}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.deleteMemory = function(id) {
+  memory = memory.filter(m => m.id !== id);
+  saveAll();
+  showToast('ลบบทเรียนออกแล้ว');
+};
+
+function syncSettingsForm() {
+  document.getElementById('providerSelect').value = config.provider;
+  document.getElementById('apiKeyInput').value = config.apiKey;
+  document.getElementById('modelInput').value = config.model;
+  document.getElementById('customUrlInput').value = config.customUrl;
+  document.getElementById('maxRetriesInput').value = config.maxRetries;
+  document.getElementById('gistTokenInput').value = config.gistToken;
+  document.getElementById('gistIdInput').value = config.gistId;
+  document.getElementById('customUrlWrap').style.display = config.provider === 'custom' ? 'block' : 'none';
+}
+
+// Event Listeners
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+document.getElementById('quickSettingsBtn').addEventListener('click', () => switchTab('tab-settings'));
+
+document.getElementById('quickConnectBtn').addEventListener('click', async () => {
+  const prov = document.getElementById('quickProvider').value;
+  const key = document.getElementById('quickApiKey').value.trim();
+  if (!key) return showToast('กรุณาวาง API Key ก่อน');
+  const btn = document.getElementById('quickConnectBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ ตรวจโมเดล...';
+  config.provider = prov;
+  config.apiKey = key;
+  config.model = PROVIDERS[prov].defaultModel;
+  try {
+    const liveModels = await fetchAvailableModels(prov, key);
+    if (liveModels.length) {
+      if (!liveModels.includes(config.model)) config.model = liveModels[0];
+      populateModelPicker(liveModels);
+    }
+  } catch (_) {}
+  syncSettingsForm();
+  saveAll();
+  btn.disabled = false;
+  btn.textContent = 'เชื่อมต่อเลย';
+  showToast(`เชื่อมต่อ ${PROVIDERS[prov].name} (${config.model}) แล้ว!`);
+});
+
+document.getElementById('providerSelect').addEventListener('change', (e) => {
+  const val = e.target.value;
+  document.getElementById('modelInput').value = PROVIDERS[val].defaultModel;
+  document.getElementById('modelPicker').style.display = 'none';
+  document.getElementById('customUrlWrap').style.display = val === 'custom' ? 'block' : 'none';
+});
+
+document.getElementById('modelPicker').addEventListener('change', (e) => {
+  if (e.target.value) {
+    document.getElementById('modelInput').value = e.target.value;
+    config.model = e.target.value;
+    saveAll();
+    showToast(`เลือกโมเดล ${e.target.value} แล้ว`);
+  }
+});
+
+document.getElementById('fetchModelsBtn').addEventListener('click', async () => {
+  // Sync current inputs before fetching
+  config.provider = document.getElementById('providerSelect').value;
+  config.apiKey = document.getElementById('apiKeyInput').value.trim();
+  config.customUrl = document.getElementById('customUrlInput').value.trim();
+  const btn = document.getElementById('fetchModelsBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังดึง...';
+  try {
+    const models = await fetchAvailableModels(config.provider, config.apiKey);
+    if (!models.length) throw new Error('ไม่พบโมเดลแชทที่เปิดใช้งานในบัญชีนี้');
+    populateModelPicker(models);
+    if (!models.includes(document.getElementById('modelInput').value.trim())) {
+      document.getElementById('modelInput').value = models[0];
+      document.getElementById('modelPicker').value = models[0];
+      config.model = models[0];
+      saveAll();
+    }
+    showToast(`พบ ${models.length} โมเดลที่ใช้ได้จริง! เลือก ${config.model} ให้แล้ว`);
+  } catch (err) {
+    showToast(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔄 ดึงโมเดลที่ใช้ได้จริง';
+  }
+});
+
+document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+  config.provider = document.getElementById('providerSelect').value;
+  config.apiKey = document.getElementById('apiKeyInput').value.trim();
+  config.model = document.getElementById('modelInput').value.trim() || PROVIDERS[config.provider].defaultModel;
+  config.customUrl = document.getElementById('customUrlInput').value.trim();
+  config.maxRetries = Math.max(1, Math.min(8, Number(document.getElementById('maxRetriesInput').value) || 4));
+  saveAll();
+  showToast('บันทึกการตั้งค่าออนไลน์แล้ว');
+});
+
+document.getElementById('testConnBtn').addEventListener('click', async () => {
+  // Save current inputs first
+  document.getElementById('saveSettingsBtn').click();
+  const box = document.getElementById('pingResult');
+  box.className = 'ping-box';
+  box.style.display = 'block';
+  box.style.background = 'rgba(56, 189, 248, 0.12)';
+  box.style.color = '#bae6fd';
+  box.textContent = '⏳ กำลังทดสอบเชื่อมต่อ Cloud AI ออนไลน์...';
+  try {
+    const reply = await callCloudAI('ตอบสั้น ๆ ว่า OK', [{ role: 'user', content: 'ping' }], 0);
+    box.className = 'ping-box ok';
+    box.textContent = `✅ เชื่อมต่อออนไลน์สำเร็จ! (${PROVIDERS[config.provider].name} • โมเดล: ${config.model} • ${stats.lastLatencyMs} ms • ตอบกลับ: "${reply.slice(0, 30)}")`;
+  } catch (err) {
+    box.className = 'ping-box err';
+    box.textContent = `❌ เชื่อมต่อไม่สำเร็จ: ${err.message}`;
+  }
+});
+
+document.getElementById('saveSyncBtn').addEventListener('click', () => {
+  config.gistToken = document.getElementById('gistTokenInput').value.trim();
+  config.gistId = document.getElementById('gistIdInput').value.trim();
+  saveAll();
+  showToast('บันทึกข้อมูล Cloud Sync แล้ว');
+});
+
+document.getElementById('runBtn').addEventListener('click', runOnlineReflexion);
+document.getElementById('autoTestBtn').addEventListener('click', generateTestsOnline);
+document.getElementById('clearFeedBtn').addEventListener('click', () => {
+  document.getElementById('feed').innerHTML = '<div class="empty-state"><div class="big">☁️</div>พร้อมรับโจทย์ออนไลน์รอบใหม่</div>';
+  setStep(0);
+});
+
+document.getElementById('sendChatBtn').addEventListener('click', sendChatMessage);
+document.getElementById('chatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendChatMessage();
+});
+document.getElementById('clearChatBtn').addEventListener('click', () => {
+  chatHistory = [];
+  document.getElementById('chatBox').innerHTML = '<div class="msg ai">เริ่มบทสนทนาออนไลน์ใหม่แล้วครับ พร้อมใช้งานความจำทั้งหมดของคุณ</div>';
+});
+
+document.getElementById('addRuleBtn').addEventListener('click', () => {
+  const inp = document.getElementById('manualRuleInput');
+  const txt = inp.value.trim();
+  if (!txt) return showToast('กรุณาพิมพ์กฎที่ต้องการสอน AI');
+  addLesson('Manual Rule', txt);
+  inp.value = '';
+  showToast('บันทึกกฎใหม่เข้าสมอง AI แล้ว');
+});
+
+document.getElementById('syncPushBtn').addEventListener('click', () => {
+  pushToGist(false).catch(err => showToast('อัปโหลดไม่สำเร็จ: ' + err.message));
+});
+document.getElementById('syncPullBtn').addEventListener('click', () => {
+  pullFromGist().catch(err => showToast('ดึงข้อมูลไม่สำเร็จ: ' + err.message));
+});
+document.getElementById('exportMemBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(memory, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'reflexion_online_memory.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('ส่งออกไฟล์ JSON แล้ว');
+});
+document.getElementById('resetMemBtn').addEventListener('click', () => {
+  if (!confirm('ล้างความจำทั้งหมดของ AI ใช่หรือไม่?')) return;
+  memory = [];
+  saveAll();
+  showToast('ล้างความจำทั้งหมดแล้ว');
+});
+
+// PWA Install Prompt + Network-Only Service Worker (Strictly Online)
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'inline-block';
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn').style.display = 'none';
+});
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Init
+renderPresets();
+syncSettingsForm();
+updateUI();
+</script>
+</body>
+</html>
